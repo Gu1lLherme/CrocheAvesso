@@ -2,6 +2,8 @@
 
 Site de marketing + loja virtual + painel admin. Flutter · Dart · Firebase · Mercado Pago (Pix) · hospedagem Vercel. Tudo é PWA.
 
+Repositório: https://github.com/Gu1lLherme/CrocheAvesso (formato SHA-1; o antigo `AvessoCroche` era SHA-256 e a Vercel não o clona).
+
 ## URLs (um domínio só)
 | URL | O que é |
 |---|---|

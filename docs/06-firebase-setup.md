@@ -138,15 +138,15 @@ node scripts/serve-dist.mjs 5002    # http://localhost:5002
 ## 4.1 Problemas comuns
 | Sintoma | Causa e solução |
 |---|---|
-| Vercel: "There was a permanent problem cloning the repo" (commit `69840fd`) | O log mostra o **commit inicial** (só LICENSE e README): o botão *Redeploy* repete o deploy antigo, sempre no mesmo commit. Não adianta redeployar. Faça um deploy **novo** do commit mais recente (veja 4.3). Se o clone continuar falhando, o GitHub App da Vercel provavelmente não tem acesso ao repositório (4.3, opção B). |
+| Vercel: "There was a permanent problem cloning the repo" | **Causa confirmada:** o repositório antigo (`AvessoCroche`) foi criado no formato de hash **SHA-256** (prévia do GitHub), que a Vercel não clona. O projeto foi migrado para `github.com/Gu1lLherme/CrocheAvesso` (SHA-1, histórico preservado). Na Vercel, conecte o projeto a esse repositório (4.3). Ao criar repositórios, mantenha o formato padrão SHA-1. |
 | `/admin` volta para uma tela "Acesso restrito" | A conta está logada mas o token ainda não tem o papel `staff`/`admin`. Use **Atualizar permissões** ou **Sair e entrar de novo**. Se continuar, o `set-role.mjs` não foi aplicado a esse e-mail. |
 | Catálogo fica girando para sempre | Falta índice composto no Firestore. `firebase deploy --only firestore:indexes --project crocheavesso` (espere ficar *Ativado* no Console). |
 | `firebase deploy` diz que nenhum alvo bate | Rode na **raiz** do repositório, não em `apps/app` (lá há outro `firebase.json`, do flutterfire). |
 
 ## 4.3 Vercel: como fazer um deploy novo
-**A. Pela interface.** Vercel → o projeto → *Settings → Git*: confira se aparece `Gu1lLherme/AvessoCroche` e a branch de produção `main`. Depois um `git push` na `main` gera sozinho um deploy do commit novo. (Não use *Redeploy* de um deploy antigo.)
+**A. Pela interface.** Vercel → o projeto → *Settings → Git*: confira se aparece `Gu1lLherme/CrocheAvesso` e a branch de produção `main` (se aparecer o repositório antigo, *Disconnect* e conecte o novo). Depois um `git push` na `main` gera sozinho um deploy do commit novo. (Não use *Redeploy* de um deploy antigo.)
 
-**B. Se o clone ainda falhar** (mesmo em commit novo). Reconecte a integração: GitHub → *Settings → Applications → Installed GitHub Apps → Vercel → Configure*, em *Repository access* inclua o `AvessoCroche`; na Vercel, *Settings → Git → Disconnect* e conecte de novo (ou apague o projeto e use *Add New → Project → Import*).
+**B. Se o clone ainda falhar** (mesmo em commit novo). Reconecte a integração: GitHub → *Settings → Applications → Installed GitHub Apps → Vercel → Configure*, em *Repository access* inclua o `CrocheAvesso`; na Vercel, *Settings → Git → Disconnect* e conecte de novo (ou apague o projeto e use *Add New → Project → Import*).
 
 **C. Sem depender do GitHub** (CLI da Vercel, usa o seu login). Na raiz do repositório:
 ```powershell
@@ -161,6 +161,19 @@ O build roda na Vercel com `scripts/vercel-build.sh` (instala o Flutter 3.47.4; 
 - **Validação no app** (`core/utils/validators.dart`): CPF com dígitos verificadores, telefone com DDD existente (celular precisa do 9), CEP, UF das 27 unidades, e-mail, nome com sobrenome, senha com 8+ caracteres, letras e números.
 - **Validação no servidor** (`functions/src/lib/validate.ts`): repete CPF, telefone, CEP e UF em `createOrder`. O servidor nunca confia no app.
 - **Erros**: a UI só mostra mensagens em português já escritas para o cliente. Erros técnicos (Firestore, índices, regras, exceções) viram "Algo deu errado. Tente novamente em instantes."; detalhes só no console em modo debug. Telas quebradas mostram um aviso genérico em vez do quadro cinza do Flutter.
+
+## 4.5 Busca de endereço pelo CEP (checkout)
+Ao digitar os 8 dígitos do CEP, o app busca o endereço e preenche rua, bairro, cidade e UF; o foco vai para o número. Se o CEP não existir ou as APIs estiverem fora, os campos aparecem para preenchimento manual. Código: `apps/app/lib/features/address/`.
+
+| API | Custo / chave | Observação |
+|---|---|---|
+| **ViaCEP** (`viacep.com.br/ws/{cep}/json/`) | grátis, sem chave | **Principal.** Base dos Correios, CORS liberado, muito usada no Brasil. |
+| **BrasilAPI** (`brasilapi.com.br/api/cep/v2/{cep}`) | grátis, sem chave | **Reserva** automática se o ViaCEP falhar. Agrega vários provedores. |
+| OpenCEP (`opencep.com`) | grátis | Alternativa simples, sem fallback próprio. |
+| AwesomeAPI CEP (`cep.awesomeapi.com.br`) | grátis (limite de uso) | Devolve também latitude/longitude (útil para frete por distância). |
+| Correios (API oficial) | exige contrato | Só se a loja fechar contrato com os Correios (também dá cálculo de frete real). |
+
+Rotas desconhecidas (ex.: `/pagina-que-nao-existe`) mostram `apps/site/404.html` (a Vercel usa esse arquivo automaticamente).
 
 ## 4.2 Desempenho (meta: conteúdo na tela em até 3 s)
 - A Home (`/`) é HTML estático: abre quase instantânea.

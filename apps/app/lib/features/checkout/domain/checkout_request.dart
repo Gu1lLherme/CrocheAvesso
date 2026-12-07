@@ -15,15 +15,15 @@ class ShippingAddress {
   final String recipient, zip, street, number, district, city, state, complement;
 
   Map<String, dynamic> toMap() => {
-        'recipient': recipient,
-        'zip': zip,
-        'street': street,
-        'number': number,
-        'complement': complement,
-        'district': district,
-        'city': city,
-        'state': state,
-      };
+    'recipient': recipient,
+    'zip': zip,
+    'street': street,
+    'number': number,
+    'complement': complement,
+    'district': district,
+    'city': city,
+    'state': state,
+  };
 }
 
 enum ShippingMethod { delivery, pickup }
@@ -45,21 +45,18 @@ class CheckoutRequest {
   final String payerName, payerPhone, cpf;
 
   Map<String, dynamic> toMap() => {
-        'items': [for (final i in items) {'productId': i.productId, 'qty': i.qty}],
-        'shippingMethod': method.name,
-        'address': address?.toMap(),
-        'payer': {'name': payerName, 'phone': payerPhone, 'cpf': cpf},
-      };
+    'items': [
+      for (final i in items) {'productId': i.productId, 'qty': i.qty},
+    ],
+    'shippingMethod': method.name,
+    'address': address?.toMap(),
+    'payer': {'name': payerName, 'phone': payerPhone, 'cpf': cpf},
+  };
 }
 
 /// Configuração pública de frete (`settings/public`).
 class ShippingConfig {
-  const ShippingConfig({
-    this.pickupEnabled = true,
-    this.pickupAddress,
-    this.rates = const [],
-    this.freeOver,
-  });
+  const ShippingConfig({this.pickupEnabled = true, this.pickupAddress, this.rates = const [], this.freeOver});
 
   final bool pickupEnabled;
   final String? pickupAddress;

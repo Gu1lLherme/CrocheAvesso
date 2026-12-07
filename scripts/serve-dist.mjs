@@ -25,7 +25,12 @@ createServer((req, res) => {
     const rule = rules.find((r) => r.re.test(path));
     file = rule ? join(root, rule.dest) : '';
   }
-  if (!file || !isFile(file)) { res.writeHead(404, { 'content-type': 'text/plain' }).end('404'); return; }
+  if (!file || !isFile(file)) {
+    // Igual à Vercel: 404.html da raiz para rotas desconhecidas.
+    const page = join(root, '404.html');
+    res.writeHead(404, { 'content-type': 'text/html; charset=utf-8' }).end(isFile(page) ? readFileSync(page) : '404');
+    return;
+  }
   res.writeHead(200, { 'content-type': types[extname(file)] ?? 'application/octet-stream', 'cache-control': 'no-cache' });
   res.end(readFileSync(file));
 }).listen(port, () => console.log(`http://localhost:${port}  (dist/ com rewrites do vercel.json)`));

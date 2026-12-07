@@ -1,8 +1,8 @@
 // Service worker único da origem (site + app Flutter). Rede primeiro; cache como fallback offline.
-const CACHE = 'avesso-v3';
+const CACHE = 'avesso-v4';
 const SHELL = ['/', '/app.html', '/css/base.css', '/css/tokens.css', '/css/components.css', '/css/home.css',
   '/js/main.js', '/js/config.js', '/js/content.js', '/js/format.js', '/icons/icon-192.png', '/manifest.webmanifest'];
-const APP_ROUTES = /^\/(loja|admin|conta|checkout|carrinho|entrar|cadastrar|encomenda)(\/|$)/;
+const APP_ROUTES = /^\/(loja|admin|conta|checkout|carrinho|entrar|cadastrar|encomenda|acesso-restrito)(\/|$)/;
 
 self.addEventListener('install', (e) => e.waitUntil(
   caches.open(CACHE).then((c) => Promise.allSettled(SHELL.map((u) => c.add(u)))).then(() => self.skipWaiting())));

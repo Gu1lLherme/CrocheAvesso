@@ -31,25 +31,37 @@ class PixPage extends ConsumerWidget {
           if (o == null) return const ErrorState(message: 'Pedido não encontrado.');
           return PageBody(
             maxWidth: 480,
-            child: ListView(padding: const EdgeInsets.all(24), children: switch (o.status) {
-              _ when o.awaitsPayment => _pending(context, ref, o, payment),
-              OrderStatus.expired || OrderStatus.cancelled => [
+            child: ListView(
+              padding: const EdgeInsets.all(24),
+              children: switch (o.status) {
+                _ when o.awaitsPayment => _pending(context, ref, o, payment),
+                OrderStatus.expired || OrderStatus.cancelled => [
                   const Icon(Icons.timer_off_outlined, size: 56),
                   const SizedBox(height: 12),
-                  Text('Este pedido ${o.status == OrderStatus.expired ? 'expirou' : 'foi cancelado'}.',
-                      textAlign: TextAlign.center),
+                  Text(
+                    'Este pedido ${o.status == OrderStatus.expired ? 'expirou' : 'foi cancelado'}.',
+                    textAlign: TextAlign.center,
+                  ),
                   const SizedBox(height: 16),
                   FilledButton(onPressed: () => context.go('/loja'), child: const Text('Voltar à loja')),
                 ],
-              _ => [
+                _ => [
                   Icon(Icons.check_circle, size: 64, color: Theme.of(context).colorScheme.secondary),
                   const SizedBox(height: 12),
-                  Text('Pagamento confirmado!', textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineSmall),
+                  Text(
+                    'Pagamento confirmado!',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.headlineSmall,
+                  ),
                   Text('Pedido #${o.number}', textAlign: TextAlign.center),
                   const SizedBox(height: 24),
-                  FilledButton(onPressed: () => context.go('/conta/pedidos/${o.id}'), child: const Text('Acompanhar pedido')),
+                  FilledButton(
+                    onPressed: () => context.go('/conta/pedidos/${o.id}'),
+                    child: const Text('Acompanhar pedido'),
+                  ),
                 ],
-            }),
+              },
+            ),
           );
         },
       ),
@@ -60,10 +72,12 @@ class PixPage extends ConsumerWidget {
     final code = p?.qrCode;
     return [
       Text(
-          o.hasBalanceDue
-              ? 'Pedido #${o.number} · saldo ${o.balance.format()}'
-              : 'Pedido #${o.number} · ${(p?.amount ?? o.total).format()}',
-          textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleLarge),
+        o.hasBalanceDue
+            ? 'Pedido #${o.number} · saldo ${o.balance.format()}'
+            : 'Pedido #${o.number} · ${(p?.amount ?? o.total).format()}',
+        textAlign: TextAlign.center,
+        style: Theme.of(context).textTheme.titleLarge,
+      ),
       const SizedBox(height: 16),
       if (code == null) ...[
         const Text('Ainda não geramos o código Pix deste pedido.', textAlign: TextAlign.center),
@@ -96,11 +110,14 @@ class PixPage extends ConsumerWidget {
           Text('Válido até ${DateFormat('HH:mm').format(p!.expiresAt!)}', textAlign: TextAlign.center),
         ],
         const SizedBox(height: 16),
-        const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-          SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
-          SizedBox(width: 8),
-          Text('Aguardando confirmação do pagamento…'),
-        ]),
+        const Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
+            SizedBox(width: 8),
+            Text('Aguardando confirmação do pagamento…'),
+          ],
+        ),
       ],
     ];
   }
