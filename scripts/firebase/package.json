@@ -1,0 +1,13 @@
+{
+  "name": "avesso-firebase-scripts",
+  "private": true,
+  "type": "module",
+  "description": "Scripts administrativos (rodam na sua máquina com credencial de serviço).",
+  "scripts": {
+    "set-admin": "node set-role.mjs",
+    "seed": "node seed.mjs"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.0.0"
+  }
+}

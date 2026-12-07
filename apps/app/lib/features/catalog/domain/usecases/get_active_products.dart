@@ -6,6 +6,6 @@ class GetActiveProducts {
   const GetActiveProducts(this._repository);
   final ProductRepository _repository;
 
-  Future<Result<List<Product>>> call({String? categoryId, int limit = 20}) =>
+  Future<Result<List<Product>>> call({String? categoryId, int limit = 40}) =>
       _repository.getActiveProducts(categoryId: categoryId, limit: limit);
 }

@@ -1,6 +1,7 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "site", "runtimeExecutable": "npx", "runtimeArgs": ["--yes", "http-server", "apps/site", "-p", "5000", "-c-1"], "port": 5000 }
+    { "name": "site", "runtimeExecutable": "npx", "runtimeArgs": ["--yes", "http-server", "apps/site", "-p", "5000", "-c-1"], "port": 5000 },
+    { "name": "dist", "runtimeExecutable": "node", "runtimeArgs": ["scripts/serve-dist.mjs", "5002"], "port": 5002 }
   ]
 }

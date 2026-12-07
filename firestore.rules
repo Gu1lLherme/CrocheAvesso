@@ -100,7 +100,7 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
     match /settings/{doc} {
-      allow read: if doc == 'site' || isStaff();   // 'store' só equipe; clientes recebem frete via Function
+      allow read: if doc == 'site' || doc == 'public' || isStaff();   // 'public': frete/retirada exibidos no checkout; 'store': só equipe
       allow write: if isAdmin();
     }
 

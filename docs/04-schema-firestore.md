@@ -91,7 +91,7 @@ auditLogs/{logId}                   🔒   ações administrativas
 | userId | string | |
 | contact | map | `name, email, phone` |
 | status | string | `new, in_review, quoted, accepted, in_production, ready, shipped, delivered, declined_by_customer, rejected_by_shop, expired, cancelled` |
-| spec | map | `pieceType, baseProductId?, yarnId, colorIds[], colorNotes?, sizeOptionId?, customSize{widthCm,heightCm}?, textureId?, description, referenceImages[], desiredDate?, budgetRangeCents{min,max}?` |
+| spec | map | `pieceType, description, yarnName?, colorNames[], sizeText?, textureName?, desiredDate?, budgetText?, referenceImages[]` (nomes gravados direto: a encomenda não quebra se a opção for removida) |
 | quote | map? | 🔒 `amountCents, depositPercent, estimatedDays, validUntil, notes, termsVersion, acceptedAt?` |
 | orderId | string? | 🔒 gerado em `acceptQuote` |
 | assignedTo | string? | uid do atendente |
@@ -108,8 +108,11 @@ auditLogs/{logId}                   🔒   ações administrativas
 ## settings/site
 `hero{title,subtitle,imageUrl,ctaLabel}, about{title,text,imageUrl}, contacts{whatsapp,email,instagram,facebook}, seo{title,description}`.
 
-## settings/store
-`pixExpirationMinutes(30), quoteValidityDays(7), defaultDepositPercent(50), freeShippingOverCents?, pickup{enabled,address}, shippingRates[{id,label,regionUF[],priceCents,estimatedDays}], termsVersion, paymentsEnabled`.
+## settings/public (leitura pública)
+`pickup{enabled,address}, shippingRates[{id,label,regionUF[],priceCents,estimatedDays}], freeShippingOverCents?, termsVersion`. É o que o checkout lê para exibir o frete; o servidor recalcula a partir deste mesmo documento.
+
+## settings/store (só equipe)
+`pixExpirationMinutes(30), quoteValidityDays(7), defaultDepositPercent(50), paymentsEnabled`.
 
 ## Índices compostos (firestore.indexes.json)
 - `products`: `active ↑ + categoryId ↑ + createdAt ↓` · `active ↑ + featured ↓ + createdAt ↓` · `active ↑ + priceCents ↑`

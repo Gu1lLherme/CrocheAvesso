@@ -1,11 +1,12 @@
 # 02 · Operação de vendas, páginas e fluxos
 
-## 1. Mapa de rotas (go_router)
+## 1. Mapa de rotas
+
+Hospedagem única na Vercel: `/` é a Home estática; todo o resto é o app Flutter (go_router, URLs sem `#`). Detalhes em [06-firebase-setup.md](06-firebase-setup.md#4-vercel).
 
 | Endpoint | Rota | Acesso | Conteúdo |
 |---|---|---|---|
-| **1 · Home** | `/` | público | hero, ofertas, eventos, sobre, CTA "Encomenda personalizada" |
-| | `/eventos` | público | lista de eventos |
+| **1 · Home** (HTML/JS) | `/` | público | hero, ofertas, eventos, sobre, CTA "Encomenda personalizada" |
 | | `/encomenda/nova` | login | formulário de encomenda personalizada |
 | **2 · Loja** | `/loja` | público | catálogo (busca/filtros) |
 | | `/loja/:slug` | público | detalhe do produto |

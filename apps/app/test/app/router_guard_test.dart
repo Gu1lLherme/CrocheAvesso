@@ -7,7 +7,7 @@ void main() {
     expect(guardRoute(location: '/checkout', role: UserRole.visitor), startsWith('/entrar?from='));
   });
   test('cliente não acessa admin', () {
-    expect(guardRoute(location: '/admin', role: UserRole.customer), '/');
+    expect(guardRoute(location: '/admin', role: UserRole.customer), '/loja');
   });
   test('staff não acessa área só-admin', () {
     expect(guardRoute(location: '/admin/produtos', role: UserRole.staff), '/admin');
@@ -15,5 +15,16 @@ void main() {
   });
   test('rotas públicas liberadas', () {
     expect(guardRoute(location: '/loja', role: UserRole.visitor), isNull);
+  });
+  test('raiz do app cai na loja (em produção "/" é a home estática)', () {
+    expect(guardRoute(location: '/', role: UserRole.visitor), '/loja');
+  });
+  test('logado em /entrar volta para a rota de origem, sem open redirect', () {
+    expect(guardRoute(location: '/entrar?from=%2Fcheckout', role: UserRole.customer), '/checkout');
+    expect(guardRoute(location: '/entrar?from=%2F%2Fevil.com', role: UserRole.customer), '/loja');
+    expect(guardRoute(location: '/entrar', role: UserRole.customer), '/loja');
+  });
+  test('admin acessa todas as áreas do painel', () {
+    expect(guardRoute(location: '/admin/produtos/novo', role: UserRole.admin), isNull);
   });
 }

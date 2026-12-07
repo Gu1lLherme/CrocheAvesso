@@ -15,6 +15,8 @@ class Product extends Equatable {
     required this.stock,
     required this.customizable,
     required this.featured,
+    this.active = true,
+    this.leadTimeDays = 0,
     this.compareAt,
   });
 
@@ -30,12 +32,22 @@ class Product extends Equatable {
   final int stock;
   final bool customizable;
   final bool featured;
+  final bool active;
+  final int leadTimeDays;
 
   String? get cover => images.isEmpty ? null : images.first;
   bool get isAvailable => !trackStock || stock > 0;
   bool get isOnSale => compareAt != null && compareAt! > price;
 
   @override
-  List<Object?> get props => [id, name, slug, price, stock, trackStock];
+  List<Object?> get props => [id, name, slug, price, compareAt, stock, trackStock, active, images];
 }
 
+class Category extends Equatable {
+  const Category({required this.id, required this.name});
+  final String id;
+  final String name;
+
+  @override
+  List<Object?> get props => [id, name];
+}

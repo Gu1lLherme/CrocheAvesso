@@ -73,7 +73,7 @@ apps/app/lib/
 | `setUserRole` | callable | admin | define custom claim |
 | `expireStaleOrders` | scheduler | — | expira pedidos/orçamentos, devolve estoque |
 
-Linguagem sugerida: TypeScript, diretório `functions/` (próximo passo, fora deste commit).
+Linguagem sugerida: TypeScript, diretório `functions/`. Contrato completo (entradas/saídas) em [06-firebase-setup.md](06-firebase-setup.md#2-cloud-functions-próxima-etapa-de-desenvolvimento). Além das acima, o app usa `cancelOrder`, `declineQuote` e `updateCustomRequestStatus`.
 
 ## 6. Roteiro de entrega (incrementos)
 1. **Fundação** (este commit): projeto, docs, schema, rules, core, router, tema.

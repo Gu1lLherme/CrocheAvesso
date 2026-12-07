@@ -1,27 +1,12 @@
 {
   "firestore": { "rules": "firestore.rules", "indexes": "firestore.indexes.json" },
   "storage": { "rules": "storage.rules" },
-  "hosting": [
-    {
-      "target": "site",
-      "public": "apps/site",
-      "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
-      "headers": [
-        { "source": "/sw.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }
-      ]
-    },
-    {
-      "target": "app",
-      "public": "apps/app/build/web",
-      "ignore": ["firebase.json", "**/.*"],
-      "rewrites": [{ "source": "**", "destination": "/index.html" }]
-    }
-  ],
+  "functions": [{ "source": "functions", "codebase": "default" }],
   "emulators": {
     "auth": { "port": 9099 },
     "firestore": { "port": 8080 },
     "storage": { "port": 9199 },
-    "hosting": { "port": 5000 },
+    "functions": { "port": 5001 },
     "ui": { "enabled": true }
   }
 }

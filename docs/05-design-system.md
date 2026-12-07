@@ -98,9 +98,9 @@ Mobile: coluna única, logo acima do título, nav reduzida (some Ofertas/Eventos
 | Manifest | `manifest.webmanifest` (`theme #A64B33`, bg `#FBF8F2`) | `web/manifest.json` idem |
 | Service worker | `sw.js`: rede primeiro, cache como fallback offline | gerado pelo Flutter (`flutter build web`) |
 | Instalação | ícones 192/512 + maskable | idem |
-| Hospedagem | Firebase Hosting target `site` | target `app` (build com `--base-href /`) |
+| Hospedagem | Vercel (mesmo domínio) | Vercel: build com `--base-href /`, `index.html` vira `app.html` |
 
-Site e app ficam em origens distintas (ex.: `avesso.com.br` e `app.avesso.com.br`). A ligação é `CONFIG.APP_URL` em `apps/site/js/config.js`. O rascunho da encomenda usa `localStorage` e **não atravessa origens**: ao integrar, passar por parâmetro de URL curto ou salvar no Firestore após login (decidir na etapa de implementação).
+Site e app ficam **na mesma origem** (`/` = site; `/loja`, `/admin`... = app), com um único service worker (`sw.js`). O rascunho da encomenda feito na Home fica em `localStorage` (`avesso:custom-draft`), acessível ao app; **pendência**: pré-preencher o formulário `/encomenda/nova` com ele.
 
 ## 9. Acessibilidade (checklist)
 Contraste AA verificado para primária/branco e texto/linho · foco visível (anel azul 3px) · alvos ≥ 48px · `lang="pt-BR"` · link "ir para o conteúdo" · formulários com rótulo e erro anunciado · imagens com `alt` · `prefers-reduced-motion`.

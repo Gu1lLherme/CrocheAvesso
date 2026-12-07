@@ -1,0 +1,8 @@
+import '../../../../core/error/result.dart';
+
+abstract interface class AuthRepository {
+  Future<Result<void>> signIn({required String email, required String password});
+  Future<Result<void>> register({required String name, required String email, required String password});
+  Future<Result<void>> sendPasswordReset(String email);
+  Future<void> signOut();
+}

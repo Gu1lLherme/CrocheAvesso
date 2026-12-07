@@ -1,0 +1,17 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "echo \"sem dependencias npm\"",
+  "buildCommand": "bash scripts/vercel-build.sh",
+  "outputDirectory": "dist",
+  "rewrites": [
+    { "source": "/(loja|admin|conta|checkout|carrinho|entrar|cadastrar|encomenda)", "destination": "/app.html" },
+    { "source": "/(loja|admin|conta|checkout|carrinho|entrar|cadastrar|encomenda)/(.*)", "destination": "/app.html" }
+  ],
+  "headers": [
+    { "source": "/sw.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
+    { "source": "/app.html", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
+    { "source": "/admin(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
+    { "source": "/(conta|checkout|carrinho|entrar|cadastrar)(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] }
+  ]
+}
