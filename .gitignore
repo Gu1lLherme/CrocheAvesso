@@ -12,3 +12,9 @@ dist/
 node_modules/
 *-service-account*.json
 serviceAccount*.json
+
+# Ferramentas de agente (locais)
+.agents/
+.claude/skills/
+skills-lock.json
+*-debug.log

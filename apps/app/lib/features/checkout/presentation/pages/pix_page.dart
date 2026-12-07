@@ -19,7 +19,9 @@ class PixPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final order = ref.watch(orderProvider(orderId));
-    final payment = ref.watch(pixPaymentProvider(orderId)).value;
+    // Só interessa um Pix ainda em aberto (encomendas têm sinal e saldo, cada um com seu Pix).
+    final latest = ref.watch(pixPaymentProvider(orderId)).value;
+    final payment = latest?.status == 'pending' ? latest : null;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Pagamento')),
@@ -30,7 +32,7 @@ class PixPage extends ConsumerWidget {
           return PageBody(
             maxWidth: 480,
             child: ListView(padding: const EdgeInsets.all(24), children: switch (o.status) {
-              OrderStatus.pendingPayment => _pending(context, ref, o, payment),
+              _ when o.awaitsPayment => _pending(context, ref, o, payment),
               OrderStatus.expired || OrderStatus.cancelled => [
                   const Icon(Icons.timer_off_outlined, size: 56),
                   const SizedBox(height: 12),
@@ -57,7 +59,10 @@ class PixPage extends ConsumerWidget {
   List<Widget> _pending(BuildContext context, WidgetRef ref, Order o, PixPayment? p) {
     final code = p?.qrCode;
     return [
-      Text('Pedido #${o.number} · ${o.total.format()}',
+      Text(
+          o.hasBalanceDue
+              ? 'Pedido #${o.number} · saldo ${o.balance.format()}'
+              : 'Pedido #${o.number} · ${(p?.amount ?? o.total).format()}',
           textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleLarge),
       const SizedBox(height: 16),
       if (code == null) ...[

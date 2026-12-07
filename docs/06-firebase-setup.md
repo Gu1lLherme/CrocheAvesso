@@ -64,22 +64,46 @@ node seed.mjs        # categorias, opções de personalização, frete e 3 produ
 ```
 `regionUF: []` significa "todas as UFs"; a primeira faixa que casar vence.
 
-## 2. Cloud Functions (próxima etapa de desenvolvimento)
-O app já chama estas funções (callable, região `southamerica-east1`). **Enquanto não existirem, criar pedido, pagar, orçamento e mudar status falham com "not-found"**. Leitura de catálogo, cadastro, login, cadastro de produtos e envio de encomendas funcionam sem elas.
+## 2. Cloud Functions (código em `functions/`)
+TypeScript, região `southamerica-east1`, Functions v2. O servidor é a fonte da verdade: preço, frete, estoque e valores cobrados são sempre recalculados lá.
 
 | Função | Entrada | Faz |
 |---|---|---|
-| `createOrder` | `items[{productId,qty}]`, `shippingMethod`(`delivery`\|`pickup`), `address?`, `payer{name,phone,cpf}` | valida preços/estoque, reserva estoque em transação, calcula frete a partir de `settings/public`, cria `orders/{id}` e evento. Retorna `{orderId}` |
-| `createPayment` | `orderId`, `method:"pix"` | cria o pagamento Pix no Mercado Pago, grava `payments/{id}` com `pix{qrCode,qrCodeBase64,expiresAt}` |
-| `mpWebhook` (HTTPS) | notificação do MP | valida assinatura, **consulta** o pagamento na API, atualiza `payments` e move o pedido para `paid` (idempotente) |
-| `cancelOrder` | `orderId` | cliente cancela só em `pending_payment`; devolve estoque |
-| `updateOrderStatus` | `orderId`, `status`, `trackingCode?` | staff/admin; aplica só transições válidas ([order_status.dart](../apps/app/lib/features/orders/domain/entities/order_status.dart)); grava evento |
-| `sendQuote` | `requestId, amountCents, depositPercent, estimatedDays, validityDays, notes?` | staff/admin; grava `quote` e muda para `quoted` |
-| `acceptQuote` | `requestId, termsVersion` | cliente; cria pedido `type=custom` + pagamento do sinal; muda para `accepted` |
-| `declineQuote` | `requestId` | cliente; muda para `declined_by_customer` |
-| `updateCustomRequestStatus` | `requestId, status` | staff/admin; transições de [custom_request_status.dart](../apps/app/lib/features/custom_orders/domain/entities/custom_request_status.dart) |
-| `setUserRole` | `uid, role` | admin; define claim (substitui o script) |
-| `expireStaleOrders` (agendada) | — | expira pedidos/orçamentos vencidos e devolve estoque |
+| `createOrder` | `items[{productId,qty}]`, `shippingMethod`(`delivery`|`pickup`), `address?`, `payer{name,phone,cpf}` | valida preço/estoque, reserva estoque em transação, calcula frete de `settings/public`, numera (a partir de 1001), cria `orders/{id}` (`pending_payment`, expira em ≥ 30 min) e evento. CPF vai só para `users/{uid}/private/profile`. Retorna `{orderId, number, totalCents}` |
+| `createPayment` | `orderId`, `method:"pix"` | decide o valor (pedido: total; encomenda: sinal, depois saldo com a peça `ready`), reaproveita Pix pendente válido, cria o Pix no Mercado Pago e grava `payments/{id}` |
+| `mpWebhook` (HTTPS) | notificação do MP | valida assinatura (HMAC), **consulta** o pagamento na API, aplica de forma idempotente e confere o valor. Aprovado → `paid` (sinal → encomenda `in_production`); reembolsado → `refunded`; pagamento aprovado depois do pedido morrer → `refundRequired: true` |
+| `cancelOrder` | `orderId` | dono, só em `pending_payment`; devolve estoque e cancela Pix pendente |
+| `updateOrderStatus` | `orderId`, `status`, `trackingCode?` | equipe; destinos: `preparing, shipped, ready_for_pickup, delivered, cancelled`. Bloqueia envio/retirada com saldo pendente. `paid`/`refunded` só pelo webhook, `expired` só pelo job |
+| `sendQuote` | `requestId, amountCents, depositPercent, estimatedDays, validityDays, notes?` | equipe; grava `quote`, status `quoted` |
+| `acceptQuote` | `requestId, termsVersion` | cliente; confere versão dos termos e validade; cria pedido `type=custom` com `depositCents` (sem expiração) |
+| `declineQuote` | `requestId` | cliente; `declined_by_customer` |
+| `updateCustomRequestStatus` | `requestId, status` | equipe; `in_review, rejected_by_shop, cancelled, ready` |
+| `setUserRole` | `uid, role` | admin; define a claim (impede remover o último admin) |
+| `expireStale` (agendada, 5 min) | — | expira pedidos e orçamentos vencidos e devolve estoque |
+
+**Reembolsos** são feitos no painel do Mercado Pago; o webhook marca o pedido como `refunded`. Pedidos com `refundRequired: true` pagaram depois de expirar/cancelar e precisam ser devolvidos por lá.
+
+### 2.1 Publicar
+```powershell
+cd functions
+npm install
+npm test                      # testes de domínio
+firebase deploy --only functions,firestore:rules,firestore:indexes,storage
+```
+O deploy exige que os dois segredos existam. Enquanto não tiver credenciais do Mercado Pago, grave um valor qualquer (`TODO`): tudo funciona exceto gerar Pix, que responde "Pagamentos ainda não configurados".
+```powershell
+firebase functions:secrets:set MP_ACCESS_TOKEN    # digite: TODO
+firebase functions:secrets:set MP_WEBHOOK_SECRET  # digite: TODO
+```
+(Secret Manager é habilitado pelo próprio comando; faz parte do Blaze.)
+
+### 2.2 Testes
+- `npm test`: unidade (estados, frete, dinheiro).
+- `npm run test:integration`: sobe os emuladores (Auth, Firestore, Functions) e roda o fluxo completo (pedido, estoque, cancelamento, pagamento idempotente, orçamento→sinal→saldo→envio, papéis). **Requer JDK 21+** (`JAVA_HOME`) e um arquivo `functions/.secret.local` com `MP_ACCESS_TOKEN=TODO` e `MP_WEBHOOK_SECRET=TODO` (ignorado pelo git).
+- O contato real com o Mercado Pago (criar Pix, webhook assinado) **não é coberto** por testes: valide com credenciais de teste (§3).
+
+### 2.3 Não implementado ainda
+Promoções (`discountPercent`) não entram no preço do pedido; frete de encomenda é combinado no chat (R$ 0 no pedido); e-mails de notificação (RF-18).
 
 ## 3. Mercado Pago
 1. **(você)** Criar conta e uma *aplicação* em mercadopago.com.br/developers. Use primeiro as **credenciais de teste** e usuários de teste.
@@ -88,7 +112,7 @@ O app já chama estas funções (callable, região `southamerica-east1`). **Enqu
 firebase functions:secrets:set MP_ACCESS_TOKEN
 firebase functions:secrets:set MP_WEBHOOK_SECRET
 ```
-3. Configure a URL do webhook (a da função `mpWebhook`) em *Webhooks → Pagamentos* e copie o segredo de assinatura.
+3. Configure a URL do webhook (a da função `mpWebhook`, mostrada ao fim do `firebase deploy`; formato `https://southamerica-east1-crocheavesso.cloudfunctions.net/mpWebhook`) em *Webhooks → Pagamentos* (evento *Pagamentos*) e copie o segredo de assinatura para `MP_WEBHOOK_SECRET`.
 4. Para Pix em produção a conta precisa ter **chave Pix cadastrada** e a aplicação aprovada para credenciais de produção.
 
 ## 4. Vercel
@@ -118,7 +142,7 @@ node scripts/serve-dist.mjs 5002    # http://localhost:5002
 - [ ] Rules e índices publicados
 - [ ] CORS do Storage aplicado
 - [ ] Admin criado e `seed.mjs` executado
-- [ ] Functions implementadas e publicadas (§2)
+- [ ] Functions publicadas (§2.1) e testes de integração verdes
 - [ ] Mercado Pago em teste → depois produção
 - [ ] Domínios autorizados no Auth e chave de API restrita
 - [ ] WhatsApp/Instagram reais em `apps/site/js/config.js`

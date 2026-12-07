@@ -33,6 +33,7 @@ class Order extends Equatable {
     this.payerName,
     this.addressSummary,
     this.customRequestId,
+    this.paid = const Money.zero(),
   });
 
   final String id;
@@ -51,10 +52,26 @@ class Order extends Equatable {
   final String? addressSummary;
   final String? customRequestId;
 
+  /// Soma dos pagamentos aprovados (definida só pelo servidor).
+  final Money paid;
+
   bool get isPickup => shippingMethod == 'pickup';
+  bool get isCustom => type == 'custom';
+
+  /// Falta pagar o saldo de uma encomenda (sinal já pago, peça ainda não quitada).
+  bool get hasBalanceDue =>
+      isCustom &&
+      total > paid &&
+      paid.cents > 0 &&
+      (status == OrderStatus.paid || status == OrderStatus.preparing || status == OrderStatus.readyForPickup);
+
+  /// A tela de Pix deve cobrar algo agora (pedido novo ou saldo de encomenda).
+  bool get awaitsPayment => status == OrderStatus.pendingPayment || hasBalanceDue;
+
+  Money get balance => total - paid;
 
   @override
-  List<Object?> get props => [id, status, total, trackingCode];
+  List<Object?> get props => [id, status, total, paid, trackingCode];
 }
 
 /// Pagamento Pix gerado pelo servidor (Mercado Pago).

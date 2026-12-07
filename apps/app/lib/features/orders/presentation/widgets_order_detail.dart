@@ -66,6 +66,7 @@ class _OrderDetailViewState extends ConsumerState<OrderDetailView> {
         _row('Subtotal', o.subtotal.format()),
         _row('Frete', o.shipping.cents == 0 ? 'Grátis' : o.shipping.format()),
         _row('Total', o.total.format(), bold: true),
+        if (o.isCustom && o.paid.cents > 0) _row('Pago', o.paid.format()),
         const SizedBox(height: 16),
         ListTile(
           contentPadding: EdgeInsets.zero,
@@ -93,6 +94,12 @@ class _OrderDetailViewState extends ConsumerState<OrderDetailView> {
             child: const Text('Cancelar pedido'),
           ),
         ],
+        if (!widget.backoffice && o.hasBalanceDue) ...[
+          const SizedBox(height: 8),
+          Text('Saldo a pagar: ${o.balance.format()}', style: theme.textTheme.titleMedium),
+          const SizedBox(height: 8),
+          FilledButton(onPressed: () => context.go('/checkout/pix/${o.id}'), child: const Text('Pagar saldo')),
+        ],
         if (widget.backoffice && o.status.nextStatuses.isNotEmpty) ...[
           const Divider(height: 32),
           Text('Atualizar status', style: theme.textTheme.titleMedium),
@@ -101,7 +108,7 @@ class _OrderDetailViewState extends ConsumerState<OrderDetailView> {
             TextField(controller: _tracking, decoration: const InputDecoration(labelText: 'Código de rastreio (ao enviar)')),
           const SizedBox(height: 8),
           Wrap(spacing: 8, runSpacing: 8, children: [
-            for (final next in o.status.nextStatuses.where((s) => s != OrderStatus.paid && s != OrderStatus.expired))
+            for (final next in o.status.nextStatuses.where((s) => s != OrderStatus.paid && s != OrderStatus.expired && s != OrderStatus.refunded))
               FilledButton.tonal(
                 onPressed: _busy ? null : () => _run(() => repo.updateStatus(o.id, next, trackingCode: _tracking.text.trim())),
                 child: Text('→ ${next.label}'),

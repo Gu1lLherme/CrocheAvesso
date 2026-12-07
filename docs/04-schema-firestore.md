@@ -77,7 +77,9 @@ auditLogs/{logId}                   🔒   ações administrativas
 | shipping | map | `method(delivery\|pickup), carrier?, address{...snapshot}, trackingCode?, estimatedDays?` |
 | customRequestId | string? | quando `type=custom` |
 | payerSnapshot | map | `name, email, phone` |
-| expiresAt | timestamp? | validade do Pix (pending_payment) |
+| expiresAt | timestamp? | validade do Pix (pending_payment); `null` em encomendas |
+| depositCents | int? | só `type=custom`: sinal a pagar antes de produzir |
+| refundRequired | bool? | 🔒 pagamento aprovado depois do pedido expirar/cancelar: devolver no Mercado Pago |
 | createdAt / updatedAt | timestamp | |
 
 `orders/{id}/events/{e}`: `from, to, actorUid, actorRole, note?, at`.
@@ -116,8 +118,8 @@ auditLogs/{logId}                   🔒   ações administrativas
 
 ## Índices compostos (firestore.indexes.json)
 - `products`: `active ↑ + categoryId ↑ + createdAt ↓` · `active ↑ + featured ↓ + createdAt ↓` · `active ↑ + priceCents ↑`
-- `orders`: `userId ↑ + createdAt ↓` · `status ↑ + createdAt ↓`
-- `customRequests`: `userId ↑ + createdAt ↓` · `status ↑ + createdAt ↓`
+- `orders`: `userId ↑ + createdAt ↓` · `status ↑ + createdAt ↓` · `status ↑ + expiresAt ↑` (job de expiração)
+- `customRequests`: `userId ↑ + createdAt ↓` · `status ↑ + createdAt ↓` · `status ↑ + quote.validUntil ↑`
 - `events`: `published ↑ + startsAt ↑`
 - `promotions`: `active ↑ + endsAt ↑`
 

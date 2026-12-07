@@ -35,7 +35,16 @@ class OrderRepositoryImpl implements OrderRepository {
       .where('orderId', isEqualTo: orderId)
       .where('userId', isEqualTo: uid)
       .snapshots()
-      .map((s) => s.docs.isEmpty ? null : OrderModel.paymentFromDoc(s.docs.last));
+      .map((s) {
+        if (s.docs.isEmpty) return null;
+        // Mais recente primeiro (pedido de encomenda tem sinal e saldo).
+        final docs = [...s.docs]..sort((a, b) {
+            final ta = (a.data()['createdAt'] as Timestamp?)?.millisecondsSinceEpoch ?? 1 << 52;
+            final tb = (b.data()['createdAt'] as Timestamp?)?.millisecondsSinceEpoch ?? 1 << 52;
+            return tb.compareTo(ta);
+          });
+        return OrderModel.paymentFromDoc(docs.first);
+      });
 
   @override
   Future<Result<String>> createOrder(CheckoutRequest request) => guard(() async {

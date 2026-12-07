@@ -26,6 +26,7 @@ abstract final class OrderModel {
       subtotal: Money((d['subtotalCents'] as int?) ?? 0),
       shipping: Money((d['shippingCents'] as int?) ?? 0),
       total: Money((d['totalCents'] as int?) ?? 0),
+      paid: Money((d['paidCents'] as int?) ?? 0),
       createdAt: (d['createdAt'] as Timestamp?)?.toDate(),
       shippingMethod: (d['shipping']?['method'] as String?) ?? 'delivery',
       trackingCode: d['shipping']?['trackingCode'] as String?,
