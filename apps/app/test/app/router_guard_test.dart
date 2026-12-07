@@ -6,8 +6,11 @@ void main() {
   test('visitante vai ao login em rota protegida, com retorno', () {
     expect(guardRoute(location: '/checkout', role: UserRole.visitor), startsWith('/entrar?from='));
   });
-  test('cliente não acessa admin', () {
-    expect(guardRoute(location: '/admin', role: UserRole.customer), '/loja');
+  test('cliente logado em /admin vê a tela de acesso restrito; staff não fica nela', () {
+    expect(guardRoute(location: '/admin', role: UserRole.customer), '/acesso-restrito');
+    expect(guardRoute(location: '/acesso-restrito', role: UserRole.staff), '/admin');
+    expect(guardRoute(location: '/acesso-restrito', role: UserRole.customer), isNull);
+    expect(guardRoute(location: '/acesso-restrito', role: UserRole.visitor), startsWith('/entrar?from='));
   });
   test('staff não acessa área só-admin', () {
     expect(guardRoute(location: '/admin/produtos', role: UserRole.staff), '/admin');

@@ -40,6 +40,11 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<void> signOut() => _auth.signOut();
 
+  @override
+  Future<void> refreshPermissions() async {
+    await _auth.currentUser?.getIdToken(true);
+  }
+
   Future<Result<void>> _auth$(Future<void> Function() action) async {
     try {
       await action();

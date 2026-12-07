@@ -117,9 +117,10 @@ auditLogs/{logId}                   🔒   ações administrativas
 `pixExpirationMinutes(30), quoteValidityDays(7), defaultDepositPercent(50), paymentsEnabled`.
 
 ## Índices compostos (firestore.indexes.json)
-- `products`: `active ↑ + categoryId ↑ + createdAt ↓` · `active ↑ + featured ↓ + createdAt ↓` · `active ↑ + priceCents ↑`
+- `products`: `active ↑ + createdAt ↓` (catálogo) · `trackStock ↑ + stock ↑` (estoque baixo) · `active ↑ + categoryId ↑ + createdAt ↓` · `active ↑ + featured ↓ + createdAt ↓` · `active ↑ + priceCents ↑`
 - `orders`: `userId ↑ + createdAt ↓` · `status ↑ + createdAt ↓` · `status ↑ + expiresAt ↑` (job de expiração)
 - `customRequests`: `userId ↑ + createdAt ↓` · `status ↑ + createdAt ↓` · `status ↑ + quote.validUntil ↑`
+- `categories`: `active ↑ + order ↑`
 - `events`: `published ↑ + startsAt ↑`
 - `promotions`: `active ↑ + endsAt ↑`
 

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -21,10 +23,15 @@ Future<void> bootstrap() async {
     return;
   }
 
-  // Aguarda o estado de login antes de montar o router: evita redirecionar um
-  // administrador para /entrar durante o carregamento inicial.
+  // Aguarda o estado de login antes de montar o router: evita redirecionar um administrador para
+  // /entrar durante o carregamento inicial. A escuta fica ativa (um `read(...future)` solto deixa o stream
+  // pausado no Riverpod 3 e só terminaria no timeout). Visitante: responde em milissegundos.
   final container = ProviderContainer();
-  await container.read(authStateProvider.future).timeout(const Duration(seconds: 8), onTimeout: () => null);
+  final authReady = Completer<void>();
+  container.listen(authStateProvider, (_, next) {
+    if (!next.isLoading && !authReady.isCompleted) authReady.complete();
+  }, fireImmediately: true);
+  await authReady.future.timeout(const Duration(seconds: 3), onTimeout: () {});
   runApp(UncontrolledProviderScope(container: container, child: const AvessoCrocheApp()));
 }
 

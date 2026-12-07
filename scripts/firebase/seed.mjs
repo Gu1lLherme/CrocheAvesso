@@ -1,10 +1,10 @@
 // Dados iniciais: categorias, opções de personalização, configurações públicas e 3 produtos de exemplo.
 //   node seed.mjs            (idempotente: usa ids fixos)
-import { initializeApp, applicationDefault } from 'firebase-admin/app';
+import { initializeApp, applicationDefault, getApp } from 'firebase-admin/app';
 import { getFirestore, FieldValue } from 'firebase-admin/firestore';
 
 initializeApp({ credential: applicationDefault() });
-const db = getFirestore();
+const db = getFirestore(getApp(), 'avessodata'); // banco do projeto (não é o (default))
 const now = FieldValue.serverTimestamp();
 const batch = db.batch();
 

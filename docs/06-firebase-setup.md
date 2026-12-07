@@ -135,15 +135,42 @@ Como funciona: `scripts/assemble-dist.mjs` junta o site e o build do Flutter em 
 node scripts/serve-dist.mjs 5002    # http://localhost:5002
 ```
 
+## 4.1 Problemas comuns
+| Sintoma | Causa e solução |
+|---|---|
+| Vercel: "There was a permanent problem cloning the repo" (commit `69840fd`) | O GitHub só tinha o commit inicial (LICENSE e README) e a Vercel não conseguiu clonar. Faça `git push origin main` para enviar os commits locais. Se persistir: GitHub → *Settings → Applications → Vercel → Configure → Repository access* (inclua o repositório) e, na Vercel, *Project → Settings → Git → Disconnect* e conectar de novo. |
+| `/admin` volta para uma tela "Acesso restrito" | A conta está logada mas o token ainda não tem o papel `staff`/`admin`. Use **Atualizar permissões** ou **Sair e entrar de novo**. Se continuar, o `set-role.mjs` não foi aplicado a esse e-mail. |
+| Catálogo fica girando para sempre | Falta índice composto no Firestore. `firebase deploy --only firestore:indexes --project crocheavesso` (espere ficar *Ativado* no Console). |
+| `firebase deploy` diz que nenhum alvo bate | Rode na **raiz** do repositório, não em `apps/app` (lá há outro `firebase.json`, do flutterfire). |
+
+## 4.2 Desempenho (meta: conteúdo na tela em até 3 s)
+- A Home (`/`) é HTML estático: abre quase instantânea.
+- O app Flutter mostra uma **tela de espera** (logo + giro) desde o primeiro byte; ela some quando o Flutter desenha o primeiro quadro.
+- `scripts/assemble-dist.mjs` injeta `modulepreload` do SDK do Firebase em `app.html` (versão lida do `firebase_core_web`), então os scripts baixam em paralelo ao `main.dart.js`.
+- O estado de login é aguardado no `bootstrap` com escuta ativa (antes esperava 8 s à toa).
+- Firestore com cache local (IndexedDB): na 2ª visita o catálogo aparece sem esperar a rede.
+- Medido localmente (rede rápida): primeiro quadro em ~1,3 s. Em 4G espere ~2 a 3 s na primeira visita (≈ 0,8 MB do `main.dart.js` + CanvasKit pelo CDN do Google, em cache compartilhado).
+- Próximas alavancas, se precisar: carregamento diferido (`deferred as`) do painel admin para tirar peso do app da loja, e build `--wasm`.
+
 ## 5. Checklist de "pronto para vender"
-- [ ] Blaze ativo + alerta de orçamento
-- [ ] Auth, Firestore e Storage criados (São Paulo)
-- [ ] `flutterfire configure` feito e `firebase_options.dart` commitado
-- [ ] Rules e índices publicados
-- [ ] CORS do Storage aplicado
-- [ ] Admin criado e `seed.mjs` executado
-- [ ] Functions publicadas (§2.1) e testes de integração verdes
-- [ ] Mercado Pago em teste → depois produção
-- [ ] Domínios autorizados no Auth e chave de API restrita
-- [ ] WhatsApp/Instagram reais em `apps/site/js/config.js`
-- [ ] Termos de uso, privacidade e política de troca revisados por profissional
+Estado verificado em 2026-12-07 (✅ feito · ⚠️ com problema · ⬜ pendente · ❔ não verificável por aqui).
+
+- ❔ Blaze ativo + alerta de orçamento (a API do Secret Manager responde, indício de billing ligado; o alerta só você vê no Console)
+- ⚠️ Auth, Firestore e Storage criados: Firestore ✅ (`avessodata`, `southamerica-east1`; o código já usa esse nome). Auth e Storage: ❔ confirmar no Console
+- ✅ `flutterfire configure` feito e `firebase_options.dart` commitado (projeto `crocheavesso`, app web registrado)
+- ⚠️ Rules publicadas (leitura pública do catálogo funciona). Índices: faltavam 3, já adicionados ao `firestore.indexes.json`; **rode** `firebase deploy --only firestore:indexes --project crocheavesso`
+- ⬜ CORS do Storage aplicado (`firebase/storage-cors.json` ainda com `"*"`)
+- ✅ Seed executada (categorias existem no banco). Admin: conferir que `/admin` abre depois de **Sair e entrar de novo**
+- ⬜ Functions publicadas (§2.1) e testes de integração verdes (código pronto e testado em emulador; **nenhuma função publicada**, segredos `MP_*` ainda não criados)
+- ⬜ Mercado Pago em teste → depois produção
+- ⬜ Domínios autorizados no Auth e chave de API restrita
+- ✅ WhatsApp e Instagram reais em `apps/site/js/config.js`
+- ⬜ Termos de uso, privacidade e política de troca revisados por profissional
+
+### Banco `avessodata` (não é o `(default)`)
+O Firestore deste projeto se chama **`avessodata`**. Tudo já aponta para ele; se um dia mudar o nome, altere nos 4 lugares:
+- `firebase.json` → `firestore.database` (regras e índices)
+- `apps/app/lib/core/providers/firebase_providers.dart` → `firestoreDatabaseId`
+- `functions/src/lib/admin.ts` → `FIRESTORE_DATABASE_ID`
+- `scripts/firebase/seed.mjs` e `set-role.mjs`
+Ao olhar o Console, selecione o banco `avessodata` no seletor de bancos. Comandos do CLI que leem o banco precisam de `--database avessodata`.

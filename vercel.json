@@ -5,7 +5,7 @@
   "buildCommand": "bash scripts/vercel-build.sh",
   "outputDirectory": "dist",
   "rewrites": [
-    { "source": "/(loja|admin|conta|checkout|carrinho|entrar|cadastrar|encomenda)", "destination": "/app.html" },
+    { "source": "/(loja|admin|conta|checkout|carrinho|entrar|cadastrar|encomenda|acesso-restrito)", "destination": "/app.html" },
     { "source": "/(loja|admin|conta|checkout|carrinho|entrar|cadastrar|encomenda)/(.*)", "destination": "/app.html" }
   ],
   "headers": [

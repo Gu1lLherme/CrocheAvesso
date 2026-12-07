@@ -11,6 +11,7 @@ import '../features/admin/presentation/pages/admin_requests_page.dart';
 import '../features/admin/presentation/pages/dashboard_page.dart';
 import '../features/admin/presentation/pages/product_form_page.dart';
 import '../features/auth/domain/entities/user_role.dart';
+import '../features/auth/presentation/pages/access_denied_page.dart';
 import '../features/auth/presentation/pages/account_page.dart';
 import '../features/auth/presentation/pages/login_page.dart';
 import '../features/auth/presentation/pages/register_page.dart';
@@ -40,10 +41,12 @@ String? guardRoute({required String location, required UserRole role}) {
   final isProtected = path.startsWith('/conta') || path.startsWith('/checkout') || path.startsWith('/encomenda');
 
   if (path == '/') return '/loja'; // em produção a Vercel serve a home; isto cobre `flutter run`
-  if ((isProtected || isAdminArea) && !role.isSignedIn) {
+  if ((isProtected || isAdminArea || path == '/acesso-restrito') && !role.isSignedIn) {
     return '/entrar?from=${Uri.encodeComponent(location)}';
   }
-  if (isAdminArea && !role.canAccessBackoffice) return '/loja';
+  // Logado sem permissão: explica (e permite atualizar o token) em vez de redirecionar em silêncio.
+  if (isAdminArea && !role.canAccessBackoffice) return '/acesso-restrito';
+  if (path == '/acesso-restrito' && role.canAccessBackoffice) return '/admin';
   if (_adminOnly.any(path.startsWith) && !role.canManageCatalog) return '/admin';
   if ((path == '/entrar' || path == '/cadastrar') && role.isSignedIn) {
     final from = Uri.parse(location).queryParameters['from'];
@@ -72,6 +75,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(path: '/checkout', builder: (_, _) => const CheckoutPage()),
           GoRoute(path: '/checkout/pix/:orderId', builder: (_, s) => PixPage(orderId: s.pathParameters['orderId']!)),
           GoRoute(path: '/entrar', builder: (_, s) => LoginPage(from: s.uri.queryParameters['from'])),
+          GoRoute(path: '/acesso-restrito', builder: (_, _) => const AccessDeniedPage()),
           GoRoute(path: '/cadastrar', builder: (_, s) => RegisterPage(from: s.uri.queryParameters['from'])),
           GoRoute(path: '/conta', builder: (_, _) => const AccountPage()),
           GoRoute(path: '/conta/pedidos', builder: (_, _) => const MyOrdersPage()),

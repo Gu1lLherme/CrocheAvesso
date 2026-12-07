@@ -31,10 +31,35 @@
   <link rel="icon" type="image/png" href="favicon.png"/>
 
   <title>Crochê Avesso</title>
+  <!-- Desempenho: conecta cedo aos CDNs do Flutter/Firebase; o assemble-dist.mjs troca o marcador abaixo
+       pelos modulepreload do SDK do Firebase (versão lida do firebase_core_web). -->
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!--FIREBASE_PRELOAD-->
+  <link rel="preload" href="main.dart.js" as="script">
+  <style>
+    html, body { margin: 0; background: #FBF8F2; }
+    #splash { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; gap: 20px; background: #FBF8F2; z-index: 1; transition: opacity .2s; }
+    #splash img { width: 96px; height: 96px; border-radius: 50%; }
+    #splash i { width: 28px; height: 28px; border: 3px solid #E8DFCD; border-top-color: #A64B33;
+      border-radius: 50%; animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { #splash i { animation-duration: 3s; } }
+  </style>
   <link rel="manifest" href="/manifest.webmanifest">
   <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js");</script>
 </head>
 <body>
+  <div id="splash" role="status" aria-label="Carregando"><img src="/icons/icon-192.png" alt="" width="96" height="96"><i></i></div>
+  <script>
+    // Some quando o Flutter desenha o primeiro quadro (ou após 15 s, por segurança).
+    (function () {
+      var gone = function () { var s = document.getElementById("splash"); if (s) { s.style.opacity = 0; setTimeout(function () { s.remove(); }, 250); } };
+      window.addEventListener("flutter-first-frame", gone);
+      setTimeout(gone, 15000);
+    })();
+  </script>
   <!--
     You can customize the "flutter_bootstrap.js" script.
     This is useful to provide a custom configuration to the Flutter loader
