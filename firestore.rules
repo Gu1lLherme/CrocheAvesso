@@ -1,0 +1,117 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- helpers ----------
+    function signedIn() { return request.auth != null; }
+    function role() { return request.auth.token.get('role', 'customer'); }
+    function isAdmin() { return signedIn() && role() == 'admin'; }
+    function isStaff() { return signedIn() && (role() == 'staff' || role() == 'admin'); }
+    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
+    function untouched(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // ---------- usuários ----------
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isStaff();
+      allow create: if isOwner(uid)
+        && request.resource.data.role == 'customer'
+        && request.resource.data.get('disabled', false) == false;
+      allow update: if isOwner(uid) && untouched(['role', 'disabled', 'email']);
+      allow delete: if false;
+
+      match /addresses/{addressId} {
+        allow read, write: if isOwner(uid);
+        allow read: if isStaff();
+      }
+      match /private/{doc} {
+        allow read, write: if isOwner(uid);
+      }
+    }
+
+    // ---------- carrinho ----------
+    match /carts/{uid} {
+      allow read, write: if isOwner(uid);
+    }
+
+    // ---------- catálogo (leitura pública, escrita admin) ----------
+    match /categories/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /products/{id} {
+      allow read: if resource.data.active == true || isStaff();
+      allow create, delete: if isAdmin();
+      // staff pode ajustar apenas estoque
+      allow update: if isAdmin()
+        || (isStaff() && request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['stock', 'updatedAt']));
+    }
+    match /customizationOptions/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // ---------- pedidos e pagamentos (escrita só por Functions) ----------
+    match /orders/{orderId} {
+      allow read: if isOwner(resource.data.userId) || isStaff();
+      allow write: if false;
+      match /events/{eventId} {
+        allow read: if isStaff()
+          || isOwner(get(/databases/$(database)/documents/orders/$(orderId)).data.userId);
+        allow write: if false;
+      }
+    }
+    match /payments/{paymentId} {
+      allow read: if isOwner(resource.data.userId) || isStaff();
+      allow write: if false;
+    }
+
+    // ---------- encomendas personalizadas ----------
+    match /customRequests/{reqId} {
+      allow read: if isOwner(resource.data.userId) || isStaff();
+      // cliente só cria encomenda nova e própria; demais transições via Functions
+      allow create: if signedIn()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.status == 'new'
+        && !('quote' in request.resource.data)
+        && !('orderId' in request.resource.data);
+      allow update, delete: if false;
+
+      match /messages/{msgId} {
+        function parent() { return get(/databases/$(database)/documents/customRequests/$(reqId)).data; }
+        allow read: if isOwner(parent().userId) || isStaff();
+        allow create: if (isOwner(parent().userId) || isStaff())
+          && request.resource.data.authorUid == request.auth.uid
+          && request.resource.data.authorRole == (isStaff() ? role() : 'customer');
+        allow update, delete: if false;
+      }
+    }
+
+    // ---------- marketing e configurações ----------
+    match /events/{id} {
+      allow read: if resource.data.published == true || isStaff();
+      allow write: if isAdmin();
+    }
+    match /promotions/{id} {
+      allow read: if resource.data.active == true || isStaff();
+      allow write: if isAdmin();
+    }
+    match /settings/{doc} {
+      allow read: if doc == 'site' || isStaff();   // 'store' só equipe; clientes recebem frete via Function
+      allow write: if isAdmin();
+    }
+
+    // ---------- internos ----------
+    match /counters/{id} { allow read, write: if false; }
+    match /auditLogs/{id} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    // negar todo o resto
+    match /{document=**} { allow read, write: if false; }
+  }
+}

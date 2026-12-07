@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Style guide · Avesso</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Nunito+Sans:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <style>
+    .sw { display:grid; grid-template-columns: repeat(auto-fill, minmax(150px,1fr)); gap: var(--s-3); }
+    .sw div { border-radius: var(--r-sm); padding: var(--s-4) var(--s-3); min-height: 88px; font-size: var(--fs-xs); font-weight:700; border:1px solid var(--border); }
+    .row { display:flex; flex-wrap:wrap; gap: var(--s-3); align-items:center; }
+  </style>
+</head>
+<body>
+  <main class="container section">
+    <h1>Style guide Avesso</h1>
+    <p>Componentes e tokens vivos. Fonte: <code>css/tokens.css</code>.</p>
+
+    <h2>Cores</h2>
+    <div class="sw" id="swatches"></div>
+
+    <h2 style="margin-top:var(--s-7)">Tipografia</h2>
+    <h1>Fraunces 600 · Título 1</h1><h2>Título 2</h2><h3>Título 3</h3>
+    <p>Nunito Sans 400, corpo 16px / 1.6. <a href="#">Link</a></p>
+    <p class="eyebrow">Eyebrow</p>
+
+    <h2 style="margin-top:var(--s-7)">Botões e selos</h2>
+    <div class="row">
+      <button class="btn btn--primary">Primário</button>
+      <button class="btn btn--secondary">Secundário</button>
+      <button class="btn btn--accent">Destaque</button>
+      <button class="btn btn--primary" disabled>Desabilitado</button>
+      <span class="badge badge--sale">Oferta</span><span class="badge badge--event">Evento</span><span class="badge badge--ok">Pago</span>
+    </div>
+
+    <h2 style="margin-top:var(--s-7)">Formulário</h2>
+    <div style="max-width:420px">
+      <div class="field"><label for="a">Campo</label><input class="input" id="a" placeholder="Texto"><span class="hint">Dica de apoio</span></div>
+      <div class="field"><label for="b">Com erro</label><input class="input" id="b" aria-invalid="true"><span class="error">Mensagem de erro</span></div>
+      <div class="chips">
+        <label class="chip"><input type="checkbox" checked><span><i class="swatch" style="background:#a64b33"></i>Terracota</span></label>
+        <label class="chip"><input type="checkbox"><span><i class="swatch" style="background:#d9a32b"></i>Mostarda</span></label>
+      </div>
+    </div>
+
+    <h2 style="margin-top:var(--s-7)">Cartão de produto</h2>
+    <div class="grid" style="max-width:520px">
+      <article class="card"><div class="card__media"></div><div class="card__body">
+        <span class="badge badge--sale">Oferta</span><h3 style="font-size:var(--fs-lg)">Tapete mandala</h3>
+        <p class="price">R$ 189,00<s>R$ 239,00</s></p></div></article>
+    </div>
+  </main>
+  <script>
+    const names = ['terracotta-600','terracotta-700','terracotta-100','mustard-500','mustard-100','teal-600','teal-100','navy-600','navy-100','olive-600','wood-700','linen-50','linen-100','linen-200','linen-300','ink-900','ink-700','ink-500'];
+    document.getElementById('swatches').innerHTML = names.map(n => {
+      const v = getComputedStyle(document.documentElement).getPropertyValue('--c-'+n).trim();
+      return `<div style="background:var(--c-${n});color:${/100|50|200|300|mustard-500/.test(n)?'#2b2118':'#fff'}">${n}<br>${v}</div>`;
+    }).join('');
+  </script>
+</body>
+</html>

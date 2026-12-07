@@ -1,0 +1,9 @@
+# Node / firebase
+node_modules/
+.firebase/
+firebase-debug.log
+*.local
+# IDE / OS
+.idea/
+.DS_Store
+Thumbs.db

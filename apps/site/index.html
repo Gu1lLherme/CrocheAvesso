@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Crochê Avesso · Decoração e presentes feitos à mão</title>
+  <meta name="description" content="Peças de crochê para decorar e presentear. Compre pronta entrega ou encomende do seu jeito: fio, cor, tamanho e textura.">
+  <meta name="theme-color" content="#a64b33">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Nunito+Sans:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/home.css">
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
+
+  <header class="site-header">
+    <div class="container site-header__row">
+      <a class="brand" href="/" aria-label="Crochê Avesso, página inicial">
+        <img src="icons/icon-192.png" alt="" width="48" height="48"> Avesso
+      </a>
+      <nav class="nav" aria-label="Principal">
+        <a href="#ofertas" class="hide-sm">Ofertas</a>
+        <a href="#eventos" class="hide-sm">Eventos</a>
+        <a href="#encomenda">Encomendas</a>
+        <a class="btn btn--primary" data-app-link="/loja">Loja</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="conteudo">
+    <section class="hero">
+      <div class="container hero__grid">
+        <div>
+          <p class="eyebrow">Feito à mão · Aracaju</p>
+          <h1>O avesso do crochê é onde mora o carinho.</h1>
+          <p class="hero__lead">Decoração e presentes em crochê, prontos para levar ou feitos do seu jeito: você escolhe o fio, a cor, o tamanho e a textura.</p>
+          <div class="hero__cta">
+            <a class="btn btn--primary" data-app-link="/loja">Ver a loja</a>
+            <a class="btn btn--secondary" href="#encomenda">Fazer uma encomenda</a>
+          </div>
+        </div>
+        <img class="hero__logo" src="assets/logo-original.jpg" alt="Logotipo Avesso: mandala de crochê colorida com o nome escrito em fio cru" width="943" height="768">
+      </div>
+    </section>
+
+    <section class="section" id="ofertas" aria-labelledby="t-ofertas">
+      <div class="container">
+        <p class="eyebrow">Ofertas</p>
+        <h2 id="t-ofertas">Em promoção agora</h2>
+        <div class="grid" id="offers" aria-live="polite"><p>Carregando…</p></div>
+      </div>
+    </section>
+
+    <section class="section section--alt" id="eventos" aria-labelledby="t-eventos">
+      <div class="container">
+        <p class="eyebrow">Agenda</p>
+        <h2 id="t-eventos">Onde encontrar a Avesso</h2>
+        <ul class="events" id="events" aria-live="polite"><li>Carregando…</li></ul>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="t-como">
+      <div class="container">
+        <p class="eyebrow">Como funciona</p>
+        <h2 id="t-como">Sua peça em 4 passos</h2>
+        <ol class="steps">
+          <li><strong>Conte sua ideia</strong><span>Fio, cores, tamanho, textura e fotos de referência.</span></li>
+          <li><strong>Receba o orçamento</strong><span>Valor e prazo claros, com conversa para ajustar.</span></li>
+          <li><strong>Aprove e pague</strong><span>Pix ou cartão. Metade como sinal, o resto na entrega.</span></li>
+          <li><strong>Acompanhe</strong><span>Veja o andamento até chegar na sua casa.</span></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section section--alt" id="encomenda" aria-labelledby="t-enc">
+      <div class="container form-wrap">
+        <div>
+          <p class="eyebrow">Encomenda personalizada</p>
+          <h2 id="t-enc">Crie a sua</h2>
+          <p>Preencha o essencial. Você finaliza no app com login e acompanha o orçamento por lá.</p>
+        </div>
+        <form class="card" id="custom-form" novalidate>
+          <div class="card__body">
+            <div class="field">
+              <label for="piece">Que peça você quer?</label>
+              <select class="select" id="piece" name="piece" required>
+                <option value="">Selecione</option>
+                <option>Amigurumi</option><option>Tapete</option><option>Almofada</option>
+                <option>Cesto</option><option>Vestuário</option><option>Outro</option>
+              </select>
+              <span class="error" id="piece-err" role="alert"></span>
+            </div>
+            <fieldset class="field" style="border:0;padding:0;margin:0 0 var(--s-4)">
+              <legend style="font-weight:700;font-size:var(--fs-sm)">Fio</legend>
+              <div class="chips" id="yarn-chips"></div>
+            </fieldset>
+            <div class="field">
+              <label for="size">Tamanho aproximado</label>
+              <input class="input" id="size" name="size" placeholder="Ex.: 60 x 40 cm">
+            </div>
+            <div class="field">
+              <label for="desc">Conte mais</label>
+              <textarea class="textarea" id="desc" name="desc" required minlength="10" placeholder="Cores, textura, para quem é, prazo desejado…"></textarea>
+              <span class="error" id="desc-err" role="alert"></span>
+            </div>
+            <button class="btn btn--primary" type="submit">Continuar no app</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="section" id="sobre" aria-labelledby="t-sobre">
+      <div class="container about">
+        <h2 id="t-sobre">Sobre a Avesso</h2>
+        <p>Cada peça nasce de fio, tempo e atenção. O nome vem do lado de dentro do crochê, aquele que quase ninguém vê, mas que segura tudo.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p><strong>Crochê Avesso</strong> · Decoração e presentes feitos à mão</p>
+      <p><a id="wa-link" href="#">WhatsApp</a> · <a id="ig-link" href="#">Instagram</a></p>
+      <p><small>© <span id="year"></span> Crochê Avesso</small></p>
+    </div>
+  </footer>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

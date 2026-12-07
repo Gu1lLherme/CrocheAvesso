@@ -1,0 +1,69 @@
+/* Design tokens · Crochê Avesso
+   Fonte única de verdade. Espelhado em apps/app/lib/app/design/tokens.dart */
+:root {
+  /* Marca (extraídas do logotipo) */
+  --c-terracotta-600: #a64b33; /* primária: CTAs, links */
+  --c-terracotta-700: #8a3d28; /* hover/pressed */
+  --c-terracotta-100: #f3dcd3;
+  --c-mustard-500: #d9a32b;    /* destaque / ofertas (só fundo; texto escuro por cima) */
+  --c-mustard-100: #f8ebc6;
+  --c-teal-600: #1f6f6b;       /* secundária: sucesso, informação */
+  --c-teal-100: #d3e8e6;
+  --c-navy-600: #2f5f8f;       /* eventos, links secundários */
+  --c-navy-100: #d8e4f0;
+  --c-olive-600: #6b8a4e;
+  --c-wood-700: #7a4b2a;
+
+  /* Neutros (linho e fio cru) */
+  --c-linen-50: #fbf8f2;   /* fundo da página */
+  --c-linen-100: #f4eee2;  /* superfícies alternadas */
+  --c-linen-200: #e8dfcd;  /* bordas suaves */
+  --c-linen-300: #cdccc7;  /* linho do logo */
+  --c-ink-900: #2b2118;    /* texto */
+  --c-ink-700: #52443a;    /* texto secundário */
+  --c-ink-500: #7a6a5d;    /* apoio (>= 4.5:1 sobre linen-50 só em tamanho grande) */
+  --c-white: #ffffff;
+
+  /* Semânticas */
+  --bg: var(--c-linen-50);
+  --surface: var(--c-white);
+  --surface-alt: var(--c-linen-100);
+  --border: var(--c-linen-200);
+  --text: var(--c-ink-900);
+  --text-muted: var(--c-ink-700);
+  --primary: var(--c-terracotta-600);
+  --primary-hover: var(--c-terracotta-700);
+  --on-primary: var(--c-white);
+  --accent: var(--c-mustard-500);
+  --on-accent: var(--c-ink-900);
+  --success: var(--c-teal-600);
+  --info: var(--c-navy-600);
+  --danger: #b3261e;
+  --focus: var(--c-navy-600);
+
+  /* Tipografia */
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-body: "Nunito Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --fs-xs: .8125rem; --fs-sm: .9375rem; --fs-md: 1rem; --fs-lg: 1.25rem;
+  --fs-xl: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+  --fs-2xl: clamp(2rem, 1.4rem + 2.4vw, 3rem);
+  --fs-3xl: clamp(2.5rem, 1.6rem + 4vw, 4.25rem);
+  --lh-tight: 1.15; --lh-body: 1.6;
+
+  /* Espaçamento (base 4) */
+  --s-1: .25rem; --s-2: .5rem; --s-3: .75rem; --s-4: 1rem; --s-5: 1.5rem;
+  --s-6: 2rem; --s-7: 3rem; --s-8: 4.5rem; --s-9: 6rem;
+
+  /* Forma e elevação */
+  --r-sm: 8px; --r-md: 14px; --r-lg: 24px; --r-pill: 999px;
+  --shadow-1: 0 1px 2px rgb(43 33 24 / .08), 0 2px 8px rgb(43 33 24 / .06);
+  --shadow-2: 0 4px 12px rgb(43 33 24 / .10), 0 12px 32px rgb(43 33 24 / .10);
+
+  /* Layout e movimento */
+  --container: 1120px;
+  --tap: 48px;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --dur: 180ms;
+}
+
+@media (prefers-reduced-motion: reduce) { :root { --dur: 0ms; } }
