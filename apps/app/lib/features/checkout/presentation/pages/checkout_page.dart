@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/error/result.dart';
+import '../../../../core/utils/input_masks.dart';
 import '../../../../core/utils/money.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../shared/widgets/async_view.dart';
@@ -58,13 +60,13 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
       items: [for (final c in items) (productId: c.product.id, qty: c.qty)],
       method: _method,
       payerName: _name.text.trim(),
-      payerPhone: _phone.text.trim(),
-      cpf: _cpf.text.replaceAll(RegExp(r'\D'), ''),
+      payerPhone: digitsOnly(_phone.text),
+      cpf: digitsOnly(_cpf.text),
       address: _method == ShippingMethod.pickup
           ? null
           : ShippingAddress(
               recipient: _name.text.trim(),
-              zip: _zip.text.replaceAll(RegExp(r'\D'), ''),
+              zip: digitsOnly(_zip.text),
               street: _street.text.trim(),
               number: _number.text.trim(),
               complement: _complement.text.trim(),
@@ -127,21 +129,26 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
           const SizedBox(height: 12),
           TextFormField(
             controller: _name,
+            textCapitalization: TextCapitalization.words,
+            autofillHints: const [AutofillHints.name],
             decoration: const InputDecoration(labelText: 'Nome completo'),
-            validator: (v) => Validators.minLength(v, 3, 'Informe seu nome'),
+            validator: Validators.fullName,
           ),
           const SizedBox(height: 12),
           TextFormField(
             controller: _phone,
             keyboardType: TextInputType.phone,
-            decoration: const InputDecoration(labelText: 'Telefone com DDD'),
+            inputFormatters: Masks.phone,
+            autofillHints: const [AutofillHints.telephoneNumber],
+            decoration: const InputDecoration(labelText: 'Telefone com DDD', hintText: '(79) 99999-9999'),
             validator: Validators.phone,
           ),
           const SizedBox(height: 12),
           TextFormField(
             controller: _cpf,
             keyboardType: TextInputType.number,
-            decoration: const InputDecoration(labelText: 'CPF', helperText: 'Exigido pelo Mercado Pago para o Pix'),
+            inputFormatters: Masks.cpf,
+            decoration: const InputDecoration(labelText: 'CPF', hintText: '000.000.000-00', helperText: 'Exigido pelo Mercado Pago para o Pix'),
             validator: Validators.cpf,
           ),
           const SizedBox(height: 24),
@@ -167,7 +174,9 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
             TextFormField(
               controller: _zip,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: 'CEP'),
+              inputFormatters: Masks.cep,
+              autofillHints: const [AutofillHints.postalCode],
+              decoration: const InputDecoration(labelText: 'CEP', hintText: '00000-000'),
               validator: Validators.zip,
             ),
             const SizedBox(height: 12),
@@ -181,6 +190,7 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
               Expanded(
                 child: TextFormField(
                   controller: _number,
+                  inputFormatters: [LengthLimitingTextInputFormatter(10)],
                   decoration: const InputDecoration(labelText: 'Número'),
                   validator: Validators.required,
                 ),
@@ -211,7 +221,7 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
               Expanded(
                 child: TextFormField(
                   controller: _uf,
-                  maxLength: 2,
+                  inputFormatters: Masks.uf,
                   textCapitalization: TextCapitalization.characters,
                   decoration: const InputDecoration(labelText: 'UF', counterText: ''),
                   validator: Validators.uf,

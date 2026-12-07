@@ -36,7 +36,7 @@ void main() {
 
     await tester.tap(find.widgetWithText(FilledButton, 'Entrar'));
     await tester.pump();
-    expect(find.text('Informe um e-mail válido'), findsOneWidget);
+    expect(find.text('Informe seu e-mail'), findsOneWidget);
     expect(auth.signIns, 0);
 
     await tester.enterText(find.widgetWithText(TextFormField, 'E-mail'), 'a@b.com');

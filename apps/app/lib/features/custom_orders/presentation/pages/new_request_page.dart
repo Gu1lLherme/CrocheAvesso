@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -136,6 +137,7 @@ class _NewRequestPageState extends ConsumerState<NewRequestPage> {
             const SizedBox(height: 16),
             TextFormField(
               controller: _size,
+              inputFormatters: [LengthLimitingTextInputFormatter(60)],
               decoration: InputDecoration(
                 labelText: 'Tamanho',
                 helperText: sizes.isEmpty ? 'Ex.: 60 x 40 cm' : 'Ex.: ${sizes.first.name} ou medidas em cm',
@@ -144,6 +146,7 @@ class _NewRequestPageState extends ConsumerState<NewRequestPage> {
             const SizedBox(height: 16),
             TextFormField(
               controller: _description,
+              inputFormatters: [LengthLimitingTextInputFormatter(2000)],
               minLines: 4,
               maxLines: 8,
               decoration: const InputDecoration(labelText: 'Descreva sua ideia', alignLabelWithHint: true),
@@ -170,7 +173,7 @@ class _NewRequestPageState extends ConsumerState<NewRequestPage> {
                 if (d != null) setState(() => _date = d);
               },
             ),
-            TextFormField(controller: _budget, decoration: const InputDecoration(labelText: 'Faixa de orçamento (opcional)', helperText: 'Ex.: até R\$ 200')),
+            TextFormField(controller: _budget, inputFormatters: [LengthLimitingTextInputFormatter(60)], decoration: const InputDecoration(labelText: 'Faixa de orçamento (opcional)', helperText: 'Ex.: até R\$ 200')),
             const SizedBox(height: 24),
             FilledButton(onPressed: _busy ? null : _submit, child: Text(_busy ? 'Enviando…' : 'Enviar encomenda')),
           ]),

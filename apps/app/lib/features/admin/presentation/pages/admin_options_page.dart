@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/utils/input_masks.dart';
 import '../../../../core/utils/money.dart';
 import '../../../../core/utils/text.dart';
 import '../../../../shared/widgets/async_view.dart';
@@ -74,7 +75,7 @@ class AdminOptionsPage extends ConsumerWidget {
             TextField(controller: hex, decoration: const InputDecoration(labelText: 'Cor (#RRGGBB)')),
           ],
           const SizedBox(height: 12),
-          TextField(controller: delta, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Acréscimo (R\$, opcional)')),
+          TextField(controller: delta, keyboardType: TextInputType.number, inputFormatters: Masks.money, decoration: const InputDecoration(labelText: 'Acréscimo (R\$, opcional)', hintText: '0,00')),
         ]),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),

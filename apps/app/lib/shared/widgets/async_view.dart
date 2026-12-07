@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/error/guard.dart';
 import '../../core/error/failure.dart';
 
 /// Trata os 3 estados de um AsyncValue (carregando/erro/dados) de forma uniforme.
@@ -15,7 +16,7 @@ class AsyncView<T> extends StatelessWidget {
   Widget build(BuildContext context) => value.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => ErrorState(
-          message: e is Failure ? e.message : 'Não foi possível carregar.',
+          message: failureFrom(e).message,
           onRetry: onRetry,
         ),
         data: data,

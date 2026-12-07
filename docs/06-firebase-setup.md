@@ -138,10 +138,29 @@ node scripts/serve-dist.mjs 5002    # http://localhost:5002
 ## 4.1 Problemas comuns
 | Sintoma | Causa e solução |
 |---|---|
-| Vercel: "There was a permanent problem cloning the repo" (commit `69840fd`) | O GitHub só tinha o commit inicial (LICENSE e README) e a Vercel não conseguiu clonar. Faça `git push origin main` para enviar os commits locais. Se persistir: GitHub → *Settings → Applications → Vercel → Configure → Repository access* (inclua o repositório) e, na Vercel, *Project → Settings → Git → Disconnect* e conectar de novo. |
+| Vercel: "There was a permanent problem cloning the repo" (commit `69840fd`) | O log mostra o **commit inicial** (só LICENSE e README): o botão *Redeploy* repete o deploy antigo, sempre no mesmo commit. Não adianta redeployar. Faça um deploy **novo** do commit mais recente (veja 4.3). Se o clone continuar falhando, o GitHub App da Vercel provavelmente não tem acesso ao repositório (4.3, opção B). |
 | `/admin` volta para uma tela "Acesso restrito" | A conta está logada mas o token ainda não tem o papel `staff`/`admin`. Use **Atualizar permissões** ou **Sair e entrar de novo**. Se continuar, o `set-role.mjs` não foi aplicado a esse e-mail. |
 | Catálogo fica girando para sempre | Falta índice composto no Firestore. `firebase deploy --only firestore:indexes --project crocheavesso` (espere ficar *Ativado* no Console). |
 | `firebase deploy` diz que nenhum alvo bate | Rode na **raiz** do repositório, não em `apps/app` (lá há outro `firebase.json`, do flutterfire). |
+
+## 4.3 Vercel: como fazer um deploy novo
+**A. Pela interface.** Vercel → o projeto → *Settings → Git*: confira se aparece `Gu1lLherme/AvessoCroche` e a branch de produção `main`. Depois um `git push` na `main` gera sozinho um deploy do commit novo. (Não use *Redeploy* de um deploy antigo.)
+
+**B. Se o clone ainda falhar** (mesmo em commit novo). Reconecte a integração: GitHub → *Settings → Applications → Installed GitHub Apps → Vercel → Configure*, em *Repository access* inclua o `AvessoCroche`; na Vercel, *Settings → Git → Disconnect* e conecte de novo (ou apague o projeto e use *Add New → Project → Import*).
+
+**C. Sem depender do GitHub** (CLI da Vercel, usa o seu login). Na raiz do repositório:
+```powershell
+npm i -g vercel
+vercel login
+vercel deploy --prod
+```
+O build roda na Vercel com `scripts/vercel-build.sh` (instala o Flutter 3.47.4; a primeira vez leva alguns minutos).
+
+## 4.4 Validação e mensagens de erro
+- **Máscaras** (`core/utils/input_masks.dart`): CPF `000.000.000-00`, telefone `(00) 00000-0000` ou fixo, CEP `00000-000`, UF em maiúsculas, dinheiro `1.234,56` e campos numéricos. O app envia só dígitos ao servidor.
+- **Validação no app** (`core/utils/validators.dart`): CPF com dígitos verificadores, telefone com DDD existente (celular precisa do 9), CEP, UF das 27 unidades, e-mail, nome com sobrenome, senha com 8+ caracteres, letras e números.
+- **Validação no servidor** (`functions/src/lib/validate.ts`): repete CPF, telefone, CEP e UF em `createOrder`. O servidor nunca confia no app.
+- **Erros**: a UI só mostra mensagens em português já escritas para o cliente. Erros técnicos (Firestore, índices, regras, exceções) viram "Algo deu errado. Tente novamente em instantes."; detalhes só no console em modo debug. Telas quebradas mostram um aviso genérico em vez do quadro cinza do Flutter.
 
 ## 4.2 Desempenho (meta: conteúdo na tela em até 3 s)
 - A Home (`/`) é HTML estático: abre quase instantânea.

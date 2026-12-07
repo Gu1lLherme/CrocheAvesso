@@ -5,7 +5,7 @@ import {db} from "../lib/admin";
 import {invalid, precondition} from "../lib/errors";
 import {requireCaller} from "../lib/guards";
 import {addOrderEvent, OrderItemDoc, readNextOrderNumber} from "../lib/orderOps";
-import {asObject, int, isValidCpf, oneOf, onlyDigits, str} from "../lib/validate";
+import {asObject, int, isValidBrPhone, isValidCpf, isValidUf, oneOf, onlyDigits, str} from "../lib/validate";
 import {PublicSettings, quoteShipping} from "../domain/shipping";
 
 /**
@@ -29,7 +29,8 @@ export const createOrder = onCall(async (req) => {
   const method = oneOf(data.shippingMethod, "shippingMethod", ["delivery", "pickup"] as const);
   const payer = asObject(data.payer, "os dados do pagador");
   const payerName = str(payer.name, "nome", {min: 3, max: 120});
-  const payerPhone = str(payer.phone, "telefone", {min: 10, max: 20});
+  const payerPhone = onlyDigits(str(payer.phone, "telefone", {min: 10, max: 20}));
+  if (!isValidBrPhone(payerPhone)) throw invalid("Telefone inválido. Informe com DDD.");
   const cpf = onlyDigits(str(payer.cpf, "CPF", {max: 20}));
   if (!isValidCpf(cpf)) throw invalid("CPF inválido.");
 
@@ -46,7 +47,8 @@ export const createOrder = onCall(async (req) => {
       city: str(a.city, "cidade", {max: 80}),
       state: str(a.state, "UF", {min: 2, max: 2}).toUpperCase(),
     };
-    if (address.zip.length !== 8) throw invalid("CEP inválido.");
+    if (address.zip.length !== 8 || address.zip === "00000000") throw invalid("CEP inválido.");
+    if (!isValidUf(address.state)) throw invalid("UF inválida.");
   }
 
   const orderRef = db.collection("orders").doc();

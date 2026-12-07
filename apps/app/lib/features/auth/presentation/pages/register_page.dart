@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/utils/input_masks.dart';
+import '../../../../core/utils/validators.dart';
 import '../../../../shared/widgets/async_view.dart';
 import '../providers/auth_providers.dart';
 
@@ -58,22 +60,26 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
               TextFormField(
                 controller: _name,
                 textCapitalization: TextCapitalization.words,
-                decoration: const InputDecoration(labelText: 'Nome'),
-                validator: (v) => (v == null || v.trim().length < 2) ? 'Informe seu nome' : null,
+                autofillHints: const [AutofillHints.name],
+                decoration: const InputDecoration(labelText: 'Nome completo'),
+                validator: Validators.fullName,
               ),
               const SizedBox(height: 16),
               TextFormField(
                 controller: _email,
                 keyboardType: TextInputType.emailAddress,
+                autofillHints: const [AutofillHints.email],
+                inputFormatters: Masks.email,
                 decoration: const InputDecoration(labelText: 'E-mail'),
-                validator: (v) => (v == null || !v.contains('@')) ? 'Informe um e-mail válido' : null,
+                validator: Validators.email,
               ),
               const SizedBox(height: 16),
               TextFormField(
                 controller: _password,
                 obscureText: true,
-                decoration: const InputDecoration(labelText: 'Senha', helperText: 'Mínimo de 6 caracteres'),
-                validator: (v) => (v == null || v.length < 6) ? 'Mínimo de 6 caracteres' : null,
+                autofillHints: const [AutofillHints.newPassword],
+                decoration: const InputDecoration(labelText: 'Senha', helperText: 'Mínimo de 8 caracteres, com letras e números'),
+                validator: Validators.newPassword,
               ),
               const SizedBox(height: 8),
               CheckboxListTile(

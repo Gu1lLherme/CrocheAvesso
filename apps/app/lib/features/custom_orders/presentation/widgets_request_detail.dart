@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/utils/input_masks.dart';
 import '../../../core/utils/text.dart';
 import '../../../shared/status_ui.dart';
 import '../../../shared/widgets/async_view.dart';
@@ -136,7 +137,7 @@ class _RequestDetailViewState extends ConsumerState<RequestDetailView> {
           ),
         const SizedBox(height: 8),
         Row(children: [
-          Expanded(child: TextField(controller: _msg, decoration: const InputDecoration(hintText: 'Escreva uma mensagem'), onSubmitted: (_) => _send())),
+          Expanded(child: TextField(controller: _msg, maxLength: 1000, buildCounter: (_, {required currentLength, required isFocused, maxLength}) => null, decoration: const InputDecoration(hintText: 'Escreva uma mensagem'), onSubmitted: (_) => _send())),
           const SizedBox(width: 8),
           IconButton.filled(onPressed: _send, tooltip: 'Enviar', icon: const Icon(Icons.send)),
         ]),
@@ -254,17 +255,18 @@ class _QuoteFormState extends State<QuoteForm> {
           const SizedBox(height: 8),
           TextFormField(
             controller: _amount,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: const InputDecoration(labelText: 'Valor total (R\$)'),
+            keyboardType: TextInputType.number,
+            inputFormatters: Masks.money,
+            decoration: const InputDecoration(labelText: 'Valor total (R\$)', hintText: '0,00'),
             validator: (v) => (parseCents(v ?? '') ?? 0) > 0 ? null : 'Informe o valor',
           ),
           const SizedBox(height: 12),
           Row(children: [
-            Expanded(child: TextFormField(controller: _deposit, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Sinal (%)'), validator: (v) => _int(v, 10, 100))),
+            Expanded(child: TextFormField(controller: _deposit, keyboardType: TextInputType.number, inputFormatters: Masks.integer(maxLength: 3), decoration: const InputDecoration(labelText: 'Sinal (%)'), validator: (v) => _int(v, 10, 100))),
             const SizedBox(width: 8),
-            Expanded(child: TextFormField(controller: _days, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Prazo (dias)'), validator: (v) => _int(v, 1, 365))),
+            Expanded(child: TextFormField(controller: _days, keyboardType: TextInputType.number, inputFormatters: Masks.integer(maxLength: 3), decoration: const InputDecoration(labelText: 'Prazo (dias)'), validator: (v) => _int(v, 1, 365))),
             const SizedBox(width: 8),
-            Expanded(child: TextFormField(controller: _validity, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Validade (dias)'), validator: (v) => _int(v, 1, 60))),
+            Expanded(child: TextFormField(controller: _validity, keyboardType: TextInputType.number, inputFormatters: Masks.integer(maxLength: 2), decoration: const InputDecoration(labelText: 'Validade (dias)'), validator: (v) => _int(v, 1, 60))),
           ]),
           const SizedBox(height: 12),
           TextFormField(controller: _notes, maxLines: 3, decoration: const InputDecoration(labelText: 'Observações (opcional)')),

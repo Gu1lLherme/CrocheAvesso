@@ -51,9 +51,9 @@ class AuthRepositoryImpl implements AuthRepository {
       return const Success(null);
     } on FirebaseAuthException catch (e) {
       return Err(ValidationFailure(_message(e.code)));
-    } catch (_) {
+    } catch (e) {
       // Falhas de rede/Firestore reaproveitam o mapeamento padrão.
-      return guard(action);
+      return Err(failureFrom(e));
     }
   }
 

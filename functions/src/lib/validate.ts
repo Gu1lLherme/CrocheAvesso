@@ -42,3 +42,24 @@ export function isValidCpf(input: string): boolean {
 }
 
 export const onlyDigits = (s: string) => s.replace(/\D/g, "");
+
+const DDDS = new Set([
+  11, 12, 13, 14, 15, 16, 17, 18, 19, 21, 22, 24, 27, 28, 31, 32, 33, 34, 35, 37, 38, 41, 42, 43,
+  44, 45, 46, 47, 48, 49, 51, 53, 54, 55, 61, 62, 63, 64, 65, 66, 67, 68, 69, 71, 73, 74, 75, 77,
+  79, 81, 82, 83, 84, 85, 86, 87, 88, 89, 91, 92, 93, 94, 95, 96, 97, 98, 99,
+]);
+
+const UFS = new Set([
+  "AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA", "MT", "MS", "MG", "PA",
+  "PB", "PR", "PE", "PI", "RJ", "RN", "RS", "RO", "RR", "SC", "SP", "SE", "TO",
+]);
+
+export const isValidUf = (uf: string) => UFS.has(uf.toUpperCase());
+
+/** Telefone BR só com dígitos: DDD válido + fixo (10) ou celular com 9 (11). Espelha o app (Validators.phone). */
+export function isValidBrPhone(d: string): boolean {
+  if (d.length !== 10 && d.length !== 11) return false;
+  if (!DDDS.has(Number(d.slice(0, 2)))) return false;
+  if (/^(\d)\1+$/.test(d.slice(2))) return false;
+  return d.length === 11 ? d[2] === "9" : /[2-5]/.test(d[2]);
+}

@@ -47,7 +47,8 @@ function setupForm() {
     }
     if (Object.values(errors).some(Boolean)) return;
     // O rascunho segue para o app, que exige login e grava em customRequests.
-    const draft = { piece: data.get('piece'), yarn: data.getAll('yarn'), size: data.get('size'), desc: data.get('desc') };
+    const clean = (v, max) => String(v ?? '').replace(/\p{Cc}/gu, ' ').trim().slice(0, max);
+    const draft = { piece: clean(data.get('piece'), 40), yarn: data.getAll('yarn').map((y) => clean(y, 40)).slice(0, 10), size: clean(data.get('size'), 60), desc: clean(data.get('desc'), 2000) };
     localStorage.setItem('avesso:custom-draft', JSON.stringify(draft));
     location.href = appUrl('/encomenda/nova');
   });

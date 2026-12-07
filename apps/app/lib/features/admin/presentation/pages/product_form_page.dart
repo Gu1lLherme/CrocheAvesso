@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/utils/money.dart';
 import '../../../../core/utils/text.dart';
+import '../../../../core/utils/input_masks.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../shared/widgets/async_view.dart';
 import '../../../../shared/widgets/image_picker_grid.dart';
@@ -43,8 +45,8 @@ class _ProductFormState extends ConsumerState<_ProductForm> {
   late final Product? p = widget.product;
   late final _name = TextEditingController(text: p?.name);
   late final _description = TextEditingController(text: p?.description);
-  late final _price = TextEditingController(text: p == null ? '' : (p!.price.cents / 100).toStringAsFixed(2).replaceAll('.', ','));
-  late final _compareAt = TextEditingController(text: p?.compareAt == null ? '' : (p!.compareAt!.cents / 100).toStringAsFixed(2).replaceAll('.', ','));
+  late final _price = TextEditingController(text: p == null ? '' : formatCentsInput(p!.price.cents));
+  late final _compareAt = TextEditingController(text: p?.compareAt == null ? '' : formatCentsInput(p!.compareAt!.cents));
   late final _stock = TextEditingController(text: '${p?.stock ?? 0}');
   late final _lead = TextEditingController(text: '${p?.leadTimeDays ?? 0}');
   String? _categoryId;
@@ -109,7 +111,7 @@ class _ProductFormState extends ConsumerState<_ProductForm> {
       child: Form(
         key: _form,
         child: ListView(padding: const EdgeInsets.all(16), children: [
-          TextFormField(controller: _name, decoration: const InputDecoration(labelText: 'Nome'), validator: (v) => Validators.minLength(v, 3)),
+          TextFormField(controller: _name, inputFormatters: [LengthLimitingTextInputFormatter(80)], decoration: const InputDecoration(labelText: 'Nome'), validator: (v) => Validators.minLength(v, 3)),
           const SizedBox(height: 12),
           TextFormField(controller: _description, minLines: 3, maxLines: 6, decoration: const InputDecoration(labelText: 'Descrição', alignLabelWithHint: true)),
           const SizedBox(height: 12),
@@ -125,8 +127,9 @@ class _ProductFormState extends ConsumerState<_ProductForm> {
             Expanded(
               child: TextFormField(
                 controller: _price,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(labelText: 'Preço (R\$)'),
+                keyboardType: TextInputType.number,
+                inputFormatters: Masks.money,
+                decoration: const InputDecoration(labelText: 'Preço (R\$)', hintText: '0,00'),
                 validator: (v) => (parseCents(v ?? '') ?? 0) > 0 ? null : 'Informe o preço',
               ),
             ),
@@ -134,17 +137,18 @@ class _ProductFormState extends ConsumerState<_ProductForm> {
             Expanded(
               child: TextFormField(
                 controller: _compareAt,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(labelText: 'Preço "de" (opcional)'),
+                keyboardType: TextInputType.number,
+                inputFormatters: Masks.money,
+                decoration: const InputDecoration(labelText: 'Preço "de" (opcional)', hintText: '0,00'),
               ),
             ),
           ]),
           const SizedBox(height: 8),
           SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('Controlar estoque'), subtitle: const Text('Desligue para peças feitas sob demanda'), value: _trackStock, onChanged: (v) => setState(() => _trackStock = v)),
           if (_trackStock)
-            TextFormField(controller: _stock, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Estoque'), validator: (v) => (int.tryParse(v ?? '') ?? -1) >= 0 ? null : 'Número inteiro ≥ 0')
+            TextFormField(controller: _stock, keyboardType: TextInputType.number, inputFormatters: Masks.integer(maxLength: 6), decoration: const InputDecoration(labelText: 'Estoque'), validator: (v) => Validators.positiveInt(v, max: 999999, msg: 'Número inteiro ≥ 0'))
           else
-            TextFormField(controller: _lead, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Prazo de produção (dias)')),
+            TextFormField(controller: _lead, keyboardType: TextInputType.number, inputFormatters: Masks.integer(maxLength: 3), decoration: const InputDecoration(labelText: 'Prazo de produção (dias)')),
           SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('Aceita personalização'), value: _customizable, onChanged: (v) => setState(() => _customizable = v)),
           SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('Destaque na loja'), value: _featured, onChanged: (v) => setState(() => _featured = v)),
           SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('Ativo (visível na loja)'), value: _active, onChanged: (v) => setState(() => _active = v)),

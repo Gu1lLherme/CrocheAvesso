@@ -21,5 +21,5 @@ final class ValidationFailure extends Failure {
 }
 
 final class UnexpectedFailure extends Failure {
-  const UnexpectedFailure([super.message = 'Algo deu errado.']);
+  const UnexpectedFailure([super.message = 'Algo deu errado. Tente novamente em instantes.']);
 }

@@ -102,11 +102,11 @@
             </fieldset>
             <div class="field">
               <label for="size">Tamanho aproximado</label>
-              <input class="input" id="size" name="size" placeholder="Ex.: 60 x 40 cm">
+              <input class="input" id="size" name="size" maxlength="60" autocomplete="off" placeholder="Ex.: 60 x 40 cm">
             </div>
             <div class="field">
               <label for="desc">Conte mais</label>
-              <textarea class="textarea" id="desc" name="desc" required minlength="10" placeholder="Cores, textura, para quem é, prazo desejado…"></textarea>
+              <textarea class="textarea" id="desc" name="desc" required minlength="10" maxlength="2000" placeholder="Cores, textura, para quem é, prazo desejado…"></textarea>
               <span class="error" id="desc-err" role="alert"></span>
             </div>
             <button class="btn btn--primary" type="submit">Continuar no app</button>
